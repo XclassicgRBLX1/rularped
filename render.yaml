@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: rularped-mcp-relay
+    name: rustudio-mcp-relay
     runtime: docker
     dockerfilePath: ./Dockerfile.mcp-relay
     plan: free
