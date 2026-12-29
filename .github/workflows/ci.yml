@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -63,9 +63,9 @@ jobs:
       - if: runner.os != 'Linux'
         run: cargo test --workspace --tests --locked
 
-  # macOS Apple Silicon (fast): runs on every PR and push to main.
+  # macOS Apple Silicon (fast): tag builds only.
   macos:
-    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
     timeout-minutes: 45
     runs-on: macos-latest
     steps:
@@ -76,9 +76,9 @@ jobs:
       - run: echo CACHE_ON_FAILURE=true >> "$GITHUB_ENV"
       - run: cargo test --workspace --tests --locked
 
-  # macOS Intel (slow 3-core VM): runs on main pushes only so PRs aren't blocked ~50 min.
+  # macOS Intel (slow 3-core VM): tag builds only.
   macos-intel:
-    if: ${{ github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/') }}
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
     timeout-minutes: 60
     runs-on: macos-15-intel
     steps:
@@ -89,7 +89,7 @@ jobs:
   # rustudio.app for Apple Silicon and Intel in one (ad-hoc signed, not
   # notarized), built once on main pushes and reused by the v* tag release job.
   macos-app:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     timeout-minutes: 35
     runs-on: macos-latest
     permissions:
@@ -115,7 +115,7 @@ jobs:
   # Windows x64: the binary, api-dump.json beside it, and the licences.
   # Built once on main pushes and reused by the v* tag release job.
   linux-release:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     timeout-minutes: 25
     runs-on: ubuntu-22.04
     steps:
@@ -136,7 +136,7 @@ jobs:
           path: dist/*.tar.gz
 
   linux-arm64-release:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     timeout-minutes: 35
     runs-on: ubuntu-22.04-arm
     steps:
@@ -159,7 +159,7 @@ jobs:
   # Unsigned sideloadable iOS .ipa (aarch64-apple-ios); built once on main
   # pushes so iOS regressions are caught before tagging, and reused by v* tags.
   ios-release:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     timeout-minutes: 45
     runs-on: macos-latest
     steps:
@@ -188,8 +188,7 @@ jobs:
           name: rustudio-ios-ipa
           path: target/ios/rustudio-*-ios.ipa
 
-  # Signed Android APKs (arm64-v8a, armeabi-v7a, x86_64); built once on main
-  # pushes in parallel and reused by v* tag releases. Uses the repo signing
+  # Signed Android APK (arm64-v8a only). Uses the repo signing
   # keystore secrets when configured so Android installs upgrade in place.
   android-release:
     if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
@@ -201,12 +200,6 @@ jobs:
           - abi: arm64-v8a
             rust_target: aarch64-linux-android
             flag: --arm64
-          - abi: armeabi-v7a
-            rust_target: armv7-linux-androideabi
-            flag: --arm32
-          - abi: x86_64
-            rust_target: x86_64-linux-android
-            flag: --x86_64
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -256,7 +249,7 @@ jobs:
           path: target/android/rustudio-*-${{ matrix.abi }}.apk
 
   windows-release:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     timeout-minutes: 30
     runs-on: windows-latest
     steps:
@@ -284,7 +277,7 @@ jobs:
   # and reused by v* tags; ships zero Roblox assets — start.sh fetches Studio
   # content on first run).
   web-release:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:

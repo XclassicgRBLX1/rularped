@@ -53,6 +53,8 @@ pub(crate) enum MobileTab {
     Mine,
     Shared,
     Files,
+    Vault,
+    History,
     Groups,
 }
 
@@ -440,6 +442,8 @@ impl StartPage {
             "mine" => self.mobile_tab = MobileTab::Mine,
             "shared" => self.mobile_tab = MobileTab::Shared,
             "files" => self.mobile_tab = MobileTab::Files,
+            "vault" => self.mobile_tab = MobileTab::Vault,
+            "history" => self.mobile_tab = MobileTab::History,
             "groups" => {
                 self.mobile_tab = MobileTab::Groups;
                 self.mobile_group = None;

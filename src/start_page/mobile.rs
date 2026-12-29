@@ -722,6 +722,8 @@ impl Editor {
                                     todo,
                                 ),
                                 MobileTab::Files => self.mobile_files_view(ui, portrait, compact, todo),
+                                MobileTab::Vault => self.vault_panel_ui(ui),
+                                MobileTab::History => self.history_panel_ui(ui),
                                 MobileTab::Groups => self.mobile_groups_view(ui, compact, &visible_groups, todo),
                             }
                         }
@@ -1044,6 +1046,8 @@ impl Editor {
             (MobileTab::Mine, "Mine"),
             (MobileTab::Shared, "Shared"),
             (MobileTab::Files, "Files"),
+            (MobileTab::Vault, "Vault"),
+            (MobileTab::History, "History"),
         ];
         if has_groups || self.start.mobile_tab == MobileTab::Groups {
             tabs.push((MobileTab::Groups, "Groups"));
@@ -1227,6 +1231,8 @@ impl Editor {
                     (MobileTab::Mine, "world", "My Experiences"),
                     (MobileTab::Shared, "share", "Shared"),
                     (MobileTab::Files, "folder", "Files"),
+                    (MobileTab::Vault, "file-pencil", "Vault"),
+                    (MobileTab::History, "clock", "History"),
                 ];
                 for (tab, icon, label) in items {
                     let selected = self.start.mobile_tab == tab;

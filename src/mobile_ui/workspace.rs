@@ -91,6 +91,8 @@ impl Tool {
                 | Self::Assets
                 | Self::Assistant
                 | Self::Browser
+                | Self::Vault
+                | Self::History
         )
     }
 }

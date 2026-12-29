@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 pub const SHARE_PREFIX: &str = "RSTUI1:";
 
 /// Current schema version.
-pub const SCHEMA_VERSION: u32 = 12;
+pub const SCHEMA_VERSION: u32 = 13;
 
 /// Safety caps enforced during import & sanitization.
 pub const MAX_SHARE_INPUT_BYTES: usize = 64 * 1024;
@@ -113,6 +113,8 @@ pub enum MobileAction {
     DrawerRigs,
     DrawerProfiler,
     DrawerController,
+    DrawerVault,
+    DrawerHistory,
     // View / workflow / file
     AvatarSettings,
     DeviceSimulator,
@@ -179,6 +181,8 @@ impl MobileAction {
         Self::DrawerRigs,
         Self::DrawerProfiler,
         Self::DrawerController,
+        Self::DrawerVault,
+        Self::DrawerHistory,
         Self::AvatarSettings,
         Self::DeviceSimulator,
         Self::ManagePlugins,
@@ -244,6 +248,8 @@ impl MobileAction {
             Self::DrawerRigs => "Rig Builder",
             Self::DrawerProfiler => "MicroProfiler",
             Self::DrawerController => "Controller Emulator",
+            Self::DrawerVault => "Vault",
+            Self::DrawerHistory => "History",
             Self::AvatarSettings => "Avatar Settings",
             Self::DeviceSimulator => "Device Simulator",
             Self::ManagePlugins => "Manage Plugins",
@@ -291,6 +297,8 @@ impl MobileAction {
             Self::DrawerRigs => "Rigs",
             Self::DrawerProfiler => "Perf",
             Self::DrawerController => "Gamepad",
+            Self::DrawerVault => "Vault",
+            Self::DrawerHistory => "History",
             Self::AvatarSettings => "Avatar",
             Self::DeviceSimulator => "Device",
             Self::ManagePlugins => "Manage",
@@ -357,6 +365,8 @@ impl MobileAction {
             Self::DrawerRigs => "user-plus",
             Self::DrawerProfiler => "activity",
             Self::DrawerController => "rs-virtual-controller",
+            Self::DrawerVault => "file-pencil",
+            Self::DrawerHistory => "clock",
             Self::AvatarSettings => "user",
             Self::DeviceSimulator => "device-mobile",
             Self::ManagePlugins => "plug",
@@ -418,7 +428,9 @@ impl MobileAction {
             | Self::DrawerAssistant
             | Self::DrawerRigs
             | Self::DrawerProfiler
-            | Self::DrawerController => "Panels",
+            | Self::DrawerController
+            | Self::DrawerVault
+            | Self::DrawerHistory => "Panels",
             Self::Focus | Self::ToggleFlyPad | Self::ToggleGrid => "Camera",
             Self::Menu
             | Self::Account
@@ -924,6 +936,8 @@ impl MobileLayoutConfig {
                             MenuItem::Action { action: MobileAction::DrawerBrowser },
                             MenuItem::Action { action: MobileAction::DrawerRigs },
                             MenuItem::Action { action: MobileAction::DrawerProfiler },
+                            MenuItem::Action { action: MobileAction::DrawerVault },
+                            MenuItem::Action { action: MobileAction::DrawerHistory },
                         ],
                     },
                     landscape: WidgetPlacement::new(AnchorH::Right, AnchorV::Top, 8.0, 48.0),
@@ -1061,6 +1075,8 @@ impl MobileLayoutConfig {
                             MobileAction::DrawerBrowser,
                             MobileAction::DrawerRigs,
                             MobileAction::DrawerProfiler,
+                            MobileAction::DrawerVault,
+                            MobileAction::DrawerHistory,
                         ],
                     },
                     MenuItem::Action { action: MobileAction::Focus },
@@ -1685,6 +1701,34 @@ impl MobileLayoutConfig {
                 }
             }
         }
+        // v12 -> v13: add Vault and History drawers to Panels Dock and Panels dropdown.
+        if saved_version < 13 {
+            for widget in &mut self.widgets {
+                let WidgetKind::Bar { items, .. } = &mut widget.kind else { continue };
+                if widget.id == "drawers" {
+                    for action in [MobileAction::DrawerVault, MobileAction::DrawerHistory] {
+                        if items.len() < MAX_ITEMS_PER_BAR
+                            && !items.iter().any(|it| matches!(it, MenuItem::Action { action: a } if *a == action))
+                        {
+                            items.push(MenuItem::Action { action });
+                            changed = true;
+                        }
+                    }
+                }
+                for item in items {
+                    if let MenuItem::Dropdown { id, items: ditems, .. } = item {
+                        if id == "dd_panels" {
+                            for action in [MobileAction::DrawerVault, MobileAction::DrawerHistory] {
+                                if ditems.len() < MAX_ITEMS_PER_DROPDOWN && !ditems.contains(&action) {
+                                    ditems.push(action);
+                                    changed = true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
         changed
     }
 
@@ -2040,7 +2084,7 @@ mod tests {
             .expect("plugins");
         assert_eq!(bee_i, scripts_i + 1);
         assert_eq!(plugins_i, bee_i + 1);
-        assert_eq!(items.len(), 13);
+        assert_eq!(items.len(), 15);
         assert!(items.windows(2).any(|pair| matches!(pair, [
             MenuItem::Action { action: MobileAction::DrawerAssistant },
             MenuItem::Action { action: MobileAction::DrawerBrowser },
