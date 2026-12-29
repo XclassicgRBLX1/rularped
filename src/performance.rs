@@ -78,12 +78,12 @@ impl PerfProfile {
 
     /// Applies this profile directly to `rustudio_settings` and flushes to disk.
     pub fn apply(self) {
-        let q_def = rs::choice_default("quality").unwrap_or("automatic");
-        let d_def = rs::choice_default("detail").unwrap_or("high");
-        let r_def = rs::choice_default("resolution").unwrap_or("100");
-        let sh_def = rs::choice_default("shadows").unwrap_or("full");
-        let ssao_def = rs::choice_default("ssao").unwrap_or("on");
-        let gr_def = rs::choice_default("grass").unwrap_or("full");
+        let q_def = "automatic";
+        let d_def = "high";
+        let r_def = "100";
+        let sh_def = "full";
+        let ssao_def = "on";
+        let gr_def = "full";
         match self {
             PerfProfile::Automatic => {
                 rs::set_choice("quality", "automatic", q_def);
@@ -280,13 +280,17 @@ impl Editor {
 
                 // AI & MCP Usage Dashboard (real measured counters only)
                 egui::Frame::group(ui.style()).show(ui, |ui| {
-                    let u = &self.mcp.usage;
+                    let u = self.mcp.usage.clone();
+                    let mut reset_usage = false;
                     ui.horizontal(|ui| {
                         ui.label(RichText::new("AI & MCP Usage Dashboard").strong().size(12.5).color(RULARPED_VIOLET));
                         if ui.small_button("Reset").clicked() {
-                            self.mcp.usage.reset();
+                            reset_usage = true;
                         }
                     });
+                    if reset_usage {
+                        self.mcp.usage.reset();
+                    }
                     ui.add_space(4.0);
                     ui.horizontal_wrapped(|ui| {
                         ui.label(RichText::new(format!("MCP Calls: {}", u.mcp_calls)).size(11.5));

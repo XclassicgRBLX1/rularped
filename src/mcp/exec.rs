@@ -76,7 +76,7 @@ pub(crate) struct DrawnViews {
     /// `Game::frame_no` when it was seen.
     frame: u64,
     /// When it was seen, or a new one last asked for.
-    at: Instant,
+    pub(super) at: Instant,
 }
 
 impl Default for DrawnViews {

@@ -11,7 +11,6 @@ use std::path::PathBuf;
 use glam::{Mat3, Vec3};
 use rbx_dom_weak::types::{CFrame, Ref, Variant};
 use rbx_dom_weak::{ustr, InstanceBuilder};
-use rustudio_core::time::Duration;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value as J};
 
@@ -547,7 +546,7 @@ impl Editor {
 
         let mut applied = 0usize;
         let mut affected = Vec::new();
-        let mut warnings = Vec::new();
+        let mut warnings: Vec<String> = Vec::new();
         let mut prop_batch: Vec<(Ref, _, Variant)> = Vec::new();
 
         for (i, e) in edits.iter().enumerate() {
@@ -892,7 +891,7 @@ impl Editor {
             return Err("missing \"paths\" (non-empty array)".into());
         }
         let mut updates = Vec::new();
-        let mut warnings = Vec::new();
+        let mut warnings: Vec<String> = Vec::new();
         // Honestly report unsupported standalone PBR fields when passed directly on BasePart.
         for unsupported in ["roughness", "metallic", "emission"] {
             if a.get(unsupported).is_some() {
