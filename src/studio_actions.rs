@@ -488,6 +488,8 @@ impl Editor {
             "panel_explorer" => (true, open("Explorer")),
             "panel_output" => (true, open("Output")),
             "panel_bytecode" => (true, open("Bytecode")),
+            "panel_vault" => (true, open("Vault")),
+            "panel_history" => (true, open("History")),
             "panel_reshade" => (true, open("ReShade Effects")),
             a if a.starts_with("open_script:") || a.starts_with("bytecode_mode:") => (true, None),
             "panel_assistant" => (true, open("AI Assistant")),
@@ -1243,6 +1245,8 @@ impl Editor {
             "panel_explorer" => self.ui.panel_requests.push((Tab::Explorer, None)),
             "panel_output" => self.ui.panel_requests.push((Tab::Output, None)),
             "panel_bytecode" => self.ui.panel_requests.push((Tab::Bytecode, None)),
+            "panel_vault" => self.ui.panel_requests.push((Tab::Vault, None)),
+            "panel_history" => self.ui.panel_requests.push((Tab::History, None)),
             "panel_reshade" => self.ui.panel_requests.push((Tab::ReShade, None)),
             a if a.starts_with("open_script:") => {
                 let rest = &a["open_script:".len()..];

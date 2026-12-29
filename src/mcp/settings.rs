@@ -143,6 +143,11 @@ pub struct McpSettings {
     pub token: String,
     pub groups: Groups,
     pub confirm: Confirm,
+    /// When true, Vault MCP write tools (`vault_create_note`, `vault_update_note`,
+    /// `vault_append_note`, `vault_delete_note`) are refused.
+    pub vault_read_only: bool,
+    /// When true, Vault MCP write tools queue for approval in the Vault panel.
+    pub vault_confirm_writes: bool,
 }
 
 impl Default for McpSettings {
@@ -156,6 +161,8 @@ impl Default for McpSettings {
             token: String::new(),
             groups: Groups::default(),
             confirm: Confirm::Live,
+            vault_read_only: false,
+            vault_confirm_writes: false,
         }
     }
 }

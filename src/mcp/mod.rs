@@ -957,6 +957,14 @@ impl crate::app::Editor {
         if !s.groups.allows(def.group) {
             return Err(off(def.group));
         }
+        if crate::vault::ui::is_vault_write_tool(def.name) {
+            if s.vault_read_only {
+                return Err("Vault MCP tools are in Read-Only mode (toggle Read & Write in the Vault panel).".into());
+            }
+            if s.vault_confirm_writes && !self.mcp.allow_all {
+                return Ok(true);
+            }
+        }
         let live = self.mcp_is_live();
         let target = job.args.get("target").and_then(|t| t.as_str()).unwrap_or("edit");
         // Luau on a Play side is Play's; in the edit DataModel it is an edit.

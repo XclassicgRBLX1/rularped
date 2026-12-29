@@ -4399,6 +4399,21 @@ impl Editor {
                                         })
                                         .to_string();
                                     self.system(format_cloud_save_message(save.vt, &place_name, "", false, None));
+                                    {
+                                        let src = if save.vt == VersionType::Published {
+                                            crate::history::SnapshotSource::Publish
+                                        } else {
+                                            crate::history::SnapshotSource::Upload
+                                        };
+                                        let pid = self.game.doc.cloud.as_ref().map(|o| o.place_id).filter(|&id| id > 0);
+                                        let uid = live
+                                            .origin
+                                            .as_ref()
+                                            .map(|o| o.universe_id)
+                                            .or_else(|| self.game.doc.cloud.as_ref().map(|o| o.universe_id))
+                                            .filter(|&id| id > 0);
+                                        self.record_place_history(&place_name, pid, uid, src, "");
+                                    }
                                     if save.vt == VersionType::Published {
                                         let universe_id = live.origin
                                             .as_ref()
@@ -5719,6 +5734,20 @@ impl Editor {
                     self.cloud.toasts.show_published(&place_name, job.universe);
                 } else {
                     self.cloud.toasts.show_saved(&place_name);
+                }
+                if current {
+                    let src = if job.vt == VersionType::Published {
+                        crate::history::SnapshotSource::Publish
+                    } else {
+                        crate::history::SnapshotSource::Upload
+                    };
+                    self.record_place_history(
+                        &place_name,
+                        (job.place > 0).then_some(job.place),
+                        (job.universe > 0).then_some(job.universe),
+                        src,
+                        "",
+                    );
                 }
                 if current {
                     if job.relink && self.live_team_create_ids().is_none() {

@@ -245,6 +245,16 @@ impl Editor {
             "file_sync_apply" => self.mcp_writable().and_then(|_| self.file_sync_mcp_apply(a)).map(|j| ToolResult::json(&j).into()),
             #[cfg(not(target_arch = "wasm32"))]
             "file_sync_detach" => self.file_sync_mcp_detach(a).map(|j| ToolResult::json(&j).into()),
+            #[cfg(not(target_arch = "wasm32"))]
+            "vault_list_notes"
+            | "vault_search_notes"
+            | "vault_read_note"
+            | "vault_list_tags"
+            | "vault_get_graph"
+            | "vault_create_note"
+            | "vault_update_note"
+            | "vault_append_note"
+            | "vault_delete_note" => self.vault_mcp_call(tool, a),
             _ => Err(format!("Unknown tool {tool}")),
         };
         r.unwrap_or_else(|e| Step::Done(ToolResult::error(e)))

@@ -678,6 +678,9 @@ pub const WINDOW: &[M] = &[
         I("Task Scheduler", "", "task_scheduler"),
     ]),
     S,
+    I("Vault", "", "panel_vault"),
+    I("History", "", "panel_history"),
+    S,
     I("Dock All Windows", "", "dock_all"),
     I("Reset Layout", "", "reset_layout"),
 ];

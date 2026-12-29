@@ -409,6 +409,38 @@ pub static TOOLS: &[ToolDef] = &[
     tool!("team_create_wait", Live, false, false,
         "Waits until the live session has had no edit sent for `quiet` seconds (default 3) and no pending script commits, or `timeout` (default 30). Reports whether the connection is still up, edits that failed or were not sent since `since` (a seq from team_create_status), and the drafts left. Use after a batch of writes before verifying.",
         r#"{"quiet": {"type": "number", "minimum": 0, "maximum": 60}, "timeout": {"type": "number", "minimum": 1, "maximum": 600}}"#, []),
+    // ---- vault (merged into the same /__mcp/... endpoint)
+    tool!("vault_list_notes", Read, false, false,
+        "Lists Markdown notes in the built-in Obsidian-style Vault (plain .md files). Optionally filter by `folder` prefix and/or `tag`.",
+        r#"{"folder": {"type": "string", "description": "Optional vault-relative folder prefix (e.g. \"Daily\" or \"Design/Systems\")"},
+            "tag": {"type": "string", "description": "Optional #tag filter (with or without leading #)"}}"#, []),
+    tool!("vault_search_notes", Read, false, false,
+        "Full-text and #tag search across all Markdown notes in the Vault. Include `#tag` tokens to filter by tag alongside text terms.",
+        r#"{"query": {"type": "string", "description": "Search text and/or #tag tokens"}}"#, ["query"]),
+    tool!("vault_read_note", Read, false, false,
+        "Reads a Markdown note from the Vault by vault-relative `path` or note title. Returns content, parsed frontmatter, tags, outgoing [[wikilinks]], and backlinks.",
+        r#"{"path": {"type": "string", "description": "Vault-relative path (e.g. \"Design/Weapons.md\") or note title (e.g. \"Weapons\")"}}"#, ["path"]),
+    tool!("vault_list_tags", Read, false, false,
+        "Lists all #tags found across the Vault with note counts.",
+        "{}", []),
+    tool!("vault_get_graph", Read, false, false,
+        "Returns the Vault link graph as JSON ({nodes, edges}) built from [[wikilinks]], distinguishing user vs AI-authored notes via created_by.",
+        "{}", []),
+    tool!("vault_create_note", Edit, true, false,
+        "Creates a new Markdown note in the Vault, automatically setting `created_by: ai` and `updated_at` YAML frontmatter. Refuses path traversal and `.trash/` paths.",
+        r#"{"path": {"type": "string", "description": "Vault-relative path (e.g. \"Design/Boss.md\"; .md is appended if omitted)"},
+            "content": {"type": "string", "description": "Markdown content (YAML frontmatter optional)"}}"#, ["path", "content"]),
+    tool!("vault_update_note", Edit, true, false,
+        "Overwrites a Markdown note in the Vault (or creates it if missing). Automatically backs up the previous version into `.trash/history/` first.",
+        r#"{"path": {"type": "string", "description": "Vault-relative note path"},
+            "content": {"type": "string", "description": "New full Markdown content"}}"#, ["path", "content"]),
+    tool!("vault_append_note", Edit, true, false,
+        "Appends Markdown text to a note in the Vault (backing up the previous version to `.trash/history/` first, or creating it if missing).",
+        r#"{"path": {"type": "string", "description": "Vault-relative note path"},
+            "content": {"type": "string", "description": "Markdown text to append"}}"#, ["path", "content"]),
+    tool!("vault_delete_note", Edit, true, false,
+        "Safely deletes a note from the Vault by moving it into `.trash/` (never permanently deleted).",
+        r#"{"path": {"type": "string", "description": "Vault-relative note path"}}"#, ["path"]),
 ];
 
 /// Tools that require native disk/plugin access are hidden on `wasm32`.
@@ -458,6 +490,15 @@ pub fn available_on_target(name: &str) -> bool {
                 | "get_subscription"
                 | "get_monetization_settings"
                 | "update_monetization_settings"
+                | "vault_list_notes"
+                | "vault_search_notes"
+                | "vault_read_note"
+                | "vault_list_tags"
+                | "vault_get_graph"
+                | "vault_create_note"
+                | "vault_update_note"
+                | "vault_append_note"
+                | "vault_delete_note"
         )
     }
     #[cfg(not(target_arch = "wasm32"))]

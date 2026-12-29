@@ -42,6 +42,8 @@ fn glyph(tab: Tab) -> &'static str {
         Tab::Generator => "palette",
         Tab::FileSync => "folder-code",
         Tab::Bytecode => "file-code",
+        Tab::Vault => "book",
+        Tab::History => "history",
         Tab::ReShade => "color-filter",
         Tab::AvatarSettings => "user-cog",
         Tab::ControllerEmulator => "device-gamepad-2",

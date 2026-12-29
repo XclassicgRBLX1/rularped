@@ -67,6 +67,10 @@ pub enum Tab {
     Drafts,
     /// Luau Bytecode inspector panel (Window > Script > Bytecode).
     Bytecode,
+    /// Built-in Obsidian-style Markdown Vault panel (Window > Vault).
+    Vault,
+    /// Per-place Version History panel (Window > History).
+    History,
     /// ReShade effects over the 3D view (Window > 3D > ReShade Effects).
     ReShade,
     /// Studio's Avatar Settings (File > Avatar Settings).
@@ -113,6 +117,8 @@ impl Tab {
             Tab::Output => "Output",
             Tab::Drafts => "Drafts",
             Tab::Bytecode => "Bytecode",
+            Tab::Vault => "Vault",
+            Tab::History => "History",
             Tab::ReShade => "ReShade Effects",
             Tab::AvatarSettings => "Avatar Settings",
             Tab::TerrainEditor => "Terrain Editor",
@@ -499,6 +505,10 @@ pub struct Editor {
     pub part_comments: crate::part_comments::PartCommentsState,
     /// Luau Bytecode inspector panel state (src/bytecode_panel.rs).
     pub bytecode_panel: crate::bytecode_panel::BytecodePanelState,
+    /// Built-in Obsidian-style Markdown Vault state (src/vault).
+    pub vault: crate::vault::VaultState,
+    /// Per-place Version History state (src/history.rs).
+    pub history: crate::history::HistoryState,
     pub reshade_panel: crate::reshade_panel::ReShadePanelState,
     /// Requests switching to the main viewport tab.
     pub switch_to_viewport: bool,
@@ -1030,6 +1040,8 @@ impl RustudioApp {
             drafts_panel: Default::default(),
             part_comments: Default::default(),
             bytecode_panel: Default::default(),
+            vault: Default::default(),
+            history: Default::default(),
             reshade_panel: Default::default(),
             switch_to_viewport: false,
             mobile_ui: crate::mobile_ui::MobileUiState::default(),
@@ -5092,6 +5104,8 @@ impl TabViewer for Viewer<'_> {
             Tab::Output => self.ed.output_ui(ui),
             Tab::Drafts => self.ed.drafts_panel_ui(ui),
             Tab::Bytecode => self.ed.bytecode_panel_ui(ui),
+            Tab::Vault => self.ed.vault_panel_ui(ui),
+            Tab::History => self.ed.history_panel_ui(ui),
             Tab::ReShade => self.ed.reshade_panel_ui(ui),
             Tab::AvatarSettings => self.ed.avatar_settings_ui(ui),
             Tab::TerrainEditor => self.ed.terrain_editor_ui(ui),
@@ -7118,7 +7132,7 @@ impl RustudioApp {
             for t in popped {
                 if self.dock.find_tab(&t).is_none()
                     && native_tab_enabled(t, &self.ed)
-                    && !matches!(t, Tab::AvatarSettings | Tab::TerrainEditor | Tab::Toolbox | Tab::AssetManager | Tab::FileSync | Tab::Assistant | Tab::Generator | Tab::ControllerEmulator | Tab::Bytecode | Tab::ReShade)
+                    && !matches!(t, Tab::AvatarSettings | Tab::TerrainEditor | Tab::Toolbox | Tab::AssetManager | Tab::FileSync | Tab::Assistant | Tab::Generator | Tab::ControllerEmulator | Tab::Bytecode | Tab::Vault | Tab::History | Tab::ReShade)
                 {
                     crate::panels::place(&mut self.dock, t, &self.panels.homes);
                 }
@@ -7625,6 +7639,8 @@ impl RustudioApp {
             (Tab::Output, "Output"),
             (Tab::Drafts, "Drafts"),
             (Tab::Bytecode, "Bytecode"),
+            (Tab::Vault, "Vault"),
+            (Tab::History, "History"),
             (Tab::ReShade, "ReShade Effects"),
             (Tab::AvatarSettings, "Avatar Settings"),
             (Tab::TerrainEditor, "Terrain Editor"),
