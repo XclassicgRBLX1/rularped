@@ -51,10 +51,11 @@ pub enum MobileDrawer {
     Browser,
     Vault,
     History,
+    Rularped,
 }
 
 impl MobileDrawer {
-    pub const ALL: [Self; 17] = [
+    pub const ALL: [Self; 18] = [
         Self::Explorer,
         Self::Properties,
         Self::Output,
@@ -72,6 +73,7 @@ impl MobileDrawer {
         Self::Controller,
         Self::Vault,
         Self::History,
+        Self::Rularped,
     ];
 
     pub fn label(self) -> &'static str {
@@ -93,6 +95,7 @@ impl MobileDrawer {
             Self::Controller => "Pad",
             Self::Vault => "Vault",
             Self::History => "History",
+            Self::Rularped => "Hub",
         }
     }
 
@@ -115,6 +118,7 @@ impl MobileDrawer {
             Self::Controller => "Controller Emulator",
             Self::Vault => "Markdown Vault",
             Self::History => "Place Version History",
+            Self::Rularped => "Rularped Hub",
         }
     }
 
@@ -137,6 +141,7 @@ impl MobileDrawer {
             Self::Controller => "rs-virtual-controller",
             Self::Vault => "file-pencil",
             Self::History => "clock",
+            Self::Rularped => "activity",
         }
     }
 
@@ -166,6 +171,7 @@ impl MobileDrawer {
             MobileAction::DrawerController => Some(Self::Controller),
             MobileAction::DrawerVault => Some(Self::Vault),
             MobileAction::DrawerHistory => Some(Self::History),
+            MobileAction::DrawerRularped => Some(Self::Rularped),
             _ => None,
         }
     }
@@ -6960,7 +6966,8 @@ impl Editor {
             | MobileAction::DrawerProfiler
             | MobileAction::DrawerController
             | MobileAction::DrawerVault
-            | MobileAction::DrawerHistory => {
+            | MobileAction::DrawerHistory
+            | MobileAction::DrawerRularped => {
                 if let Some(d) = MobileDrawer::from_action(action) {
                     android_bridge::haptic(HapticKind::Tick);
                     if !self.game.is_playing() && self.mobile_ui.workspace.toggle(d, ctx) {
@@ -11134,7 +11141,7 @@ impl Editor {
                                 MobileDrawer::Explorer | MobileDrawer::Properties | MobileDrawer::Output
                                 | MobileDrawer::Toolbox | MobileDrawer::Terrain | MobileDrawer::Assets
                                 | MobileDrawer::Assistant | MobileDrawer::Browser
-                                | MobileDrawer::Vault | MobileDrawer::History => self.mobile_panel_body(drawer, ui),
+                                | MobileDrawer::Vault | MobileDrawer::History | MobileDrawer::Rularped => self.mobile_panel_body(drawer, ui),
                                 MobileDrawer::Scripts => self.mobile_scripts_body(
                                     ui,
                                     compact_script_chrome,
@@ -11222,6 +11229,7 @@ impl Editor {
             MobileDrawer::Assistant => self.assistant_ui(ui),
             MobileDrawer::Vault => self.vault_panel_ui(ui),
             MobileDrawer::History => self.history_panel_ui(ui),
+            MobileDrawer::Rularped => self.rularped_panel_ui(ui),
             #[cfg(any(target_os = "android", target_os = "ios", test))]
             MobileDrawer::Browser => browser::show(ui),
             _ => unreachable!("specialized drawer has its own editor"),

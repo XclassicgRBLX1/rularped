@@ -71,6 +71,8 @@ pub enum Tab {
     Vault,
     /// Per-place Version History panel (Window > History).
     History,
+    /// Rularped Smart Performance & MCP Usage Hub (Window > Rularped Hub).
+    Rularped,
     /// ReShade effects over the 3D view (Window > 3D > ReShade Effects).
     ReShade,
     /// Studio's Avatar Settings (File > Avatar Settings).
@@ -119,6 +121,7 @@ impl Tab {
             Tab::Bytecode => "Bytecode",
             Tab::Vault => "Vault",
             Tab::History => "History",
+            Tab::Rularped => "Rularped",
             Tab::ReShade => "ReShade Effects",
             Tab::AvatarSettings => "Avatar Settings",
             Tab::TerrainEditor => "Terrain Editor",
@@ -509,6 +512,8 @@ pub struct Editor {
     pub vault: crate::vault::VaultState,
     /// Per-place Version History state (src/history.rs).
     pub history: crate::history::HistoryState,
+    /// Rularped Smart Performance Settings & telemetry UI state (src/performance.rs).
+    pub perf_ui: crate::performance::PerformanceUiState,
     pub reshade_panel: crate::reshade_panel::ReShadePanelState,
     /// Requests switching to the main viewport tab.
     pub switch_to_viewport: bool,
@@ -1042,6 +1047,7 @@ impl RustudioApp {
             bytecode_panel: Default::default(),
             vault: Default::default(),
             history: Default::default(),
+            perf_ui: Default::default(),
             reshade_panel: Default::default(),
             switch_to_viewport: false,
             mobile_ui: crate::mobile_ui::MobileUiState::default(),
@@ -5106,6 +5112,7 @@ impl TabViewer for Viewer<'_> {
             Tab::Bytecode => self.ed.bytecode_panel_ui(ui),
             Tab::Vault => self.ed.vault_panel_ui(ui),
             Tab::History => self.ed.history_panel_ui(ui),
+            Tab::Rularped => self.ed.rularped_panel_ui(ui),
             Tab::ReShade => self.ed.reshade_panel_ui(ui),
             Tab::AvatarSettings => self.ed.avatar_settings_ui(ui),
             Tab::TerrainEditor => self.ed.terrain_editor_ui(ui),
@@ -7132,7 +7139,7 @@ impl RustudioApp {
             for t in popped {
                 if self.dock.find_tab(&t).is_none()
                     && native_tab_enabled(t, &self.ed)
-                    && !matches!(t, Tab::AvatarSettings | Tab::TerrainEditor | Tab::Toolbox | Tab::AssetManager | Tab::FileSync | Tab::Assistant | Tab::Generator | Tab::ControllerEmulator | Tab::Bytecode | Tab::Vault | Tab::History | Tab::ReShade)
+                    && !matches!(t, Tab::AvatarSettings | Tab::TerrainEditor | Tab::Toolbox | Tab::AssetManager | Tab::FileSync | Tab::Assistant | Tab::Generator | Tab::ControllerEmulator | Tab::Bytecode | Tab::Vault | Tab::History | Tab::Rularped | Tab::ReShade)
                 {
                     crate::panels::place(&mut self.dock, t, &self.panels.homes);
                 }
@@ -7641,6 +7648,7 @@ impl RustudioApp {
             (Tab::Bytecode, "Bytecode"),
             (Tab::Vault, "Vault"),
             (Tab::History, "History"),
+            (Tab::Rularped, "Rularped"),
             (Tab::ReShade, "ReShade Effects"),
             (Tab::AvatarSettings, "Avatar Settings"),
             (Tab::TerrainEditor, "Terrain Editor"),

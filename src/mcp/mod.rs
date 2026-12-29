@@ -41,6 +41,7 @@ pub mod native_relay;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod project_apply;
 mod record;
+pub mod rularped;
 pub mod server;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod sessions;
@@ -287,6 +288,16 @@ pub(crate) enum Op {
     /// on screen, saved once two frames are drawn after `after`.
     #[cfg(not(target_arch = "wasm32"))]
     ShotPath { poses: Vec<(glam::Vec3, glam::Vec3)>, dir: PathBuf, next: usize, after: u64 },
+    /// `inspect_four_angles`: captures front/side/back/perspective and restores user camera.
+    #[cfg(not(target_arch = "wasm32"))]
+    FourAngles {
+        poses: Vec<(glam::Vec3, glam::Vec3)>,
+        dir: PathBuf,
+        target_key: String,
+        saved_cam: rularped::SavedCamera,
+        next: usize,
+        after: u64,
+    },
     /// `record_view`: pictures of the 3D view over time.
     Record(Box<record::Recording>),
     Play { want: bool },
@@ -352,6 +363,10 @@ pub struct Mcp {
     pub(crate) pending: Vec<Pending>,
     /// Calls waiting for the person: (job, activity id, asked at).
     pub(crate) confirm: VecDeque<(Job, u64, Instant)>,
+    /// Live measured MCP usage counters (never invents token counts).
+    pub usage: rularped::McpUsageStats,
+    /// Revision-keyed cache for read-only scene inspections and 4-angle captures.
+    pub scene_cache: rularped::SceneInspectionCache,
     pub panel_open: bool,
     pub tab: ui::Tab,
     pub output: OutputMirror,
@@ -392,6 +407,8 @@ impl Default for Mcp {
             activity: VecDeque::new(),
             pending: Vec::new(),
             confirm: VecDeque::new(),
+            usage: rularped::McpUsageStats::default(),
+            scene_cache: rularped::SceneInspectionCache::default(),
             panel_open: false,
             tab: ui::Tab::Settings,
             output: OutputMirror::default(),
@@ -786,10 +803,12 @@ impl Mcp {
     pub(crate) fn log_end(&mut self, id: u64, r: &ToolResult) {
         if let Some(a) = self.activity.iter_mut().find(|a| a.id == id) {
             a.ok = Some(!r.is_error);
+            let tool_name = a.tool.clone();
             let mut s = r.summary();
             clip_text(&mut s, 2000);
             a.result = s;
             a.ms = Some(a.started.elapsed().as_millis());
+            self.usage.record_call(&tool_name, !r.is_error);
         }
     }
 

@@ -255,6 +255,16 @@ impl Editor {
             | "vault_update_note"
             | "vault_append_note"
             | "vault_delete_note" => self.vault_mcp_call(tool, a),
+            "inspect_objects"
+            | "measure_scene"
+            | "inspect_hierarchy"
+            | "batch_edit"
+            | "group_transform"
+            | "lighting_control"
+            | "material_batch"
+            | "mcp_usage_stats" => self.rularped_mcp_call(tool, a),
+            #[cfg(not(target_arch = "wasm32"))]
+            "inspect_four_angles" => self.rularped_mcp_call(tool, a),
             _ => Err(format!("Unknown tool {tool}")),
         };
         r.unwrap_or_else(|e| Step::Done(ToolResult::error(e)))
@@ -2011,6 +2021,10 @@ impl Editor {
             }
             #[cfg(not(target_arch = "wasm32"))]
             Op::ShotPath { poses, dir, next, after } => self.mcp_poll_shot_path(ctx, poses, dir, next, after),
+            #[cfg(not(target_arch = "wasm32"))]
+            Op::FourAngles { poses, dir, target_key, saved_cam, next, after } => {
+                self.mcp_poll_four_angles(ctx, poses, dir, target_key, *saved_cam, next, after)
+            }
             #[cfg(target_arch = "wasm32")]
             Op::Shot { save, requested, settled, asked, after, aimed, readback } => {
                 let shot = self.mcp_poll_shot_web(ctx, save.clone(), requested, settled, *asked, *after, readback);
@@ -2297,6 +2311,11 @@ impl Editor {
             }
             #[cfg(not(target_arch = "wasm32"))]
             Op::ShotPath { next, poses, dir, .. } => ToolResult::error(format!("shot_path ran out of time after {next} of {} frames (saved in {})", poses.len(), dir.display())),
+            #[cfg(not(target_arch = "wasm32"))]
+            Op::FourAngles { next, saved_cam, .. } => {
+                self.restore_editor_camera(*saved_cam);
+                ToolResult::error(format!("inspect_four_angles timed out after {next}/4 views; camera restored."))
+            }
             Op::Shot { .. } => ToolResult::error(if self.app_suspended {
                 "The screenshot didn't come back because Rustudio is in the background; bring Rustudio to the foreground and retry"
             } else {
@@ -2366,7 +2385,7 @@ impl Editor {
     }
 
     /// Starts waiting for new pictures of the view: how many there were.
-    fn mcp_views_asked(&mut self) -> u64 {
+    pub(super) fn mcp_views_asked(&mut self) -> u64 {
         self.mcp_views_tick();
         self.mcp.views.at = Instant::now();
         self.mcp.views.count

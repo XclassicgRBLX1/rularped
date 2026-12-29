@@ -88,6 +88,7 @@ mod window_chrome;
 mod editor_chrome;
 pub mod bytecode_panel;
 pub mod history;
+pub mod performance;
 pub mod reshade_panel;
 pub mod vault;
 pub mod drafts_panel;
@@ -647,7 +648,7 @@ pub fn run() -> eframe::Result<()> {
         std::env::consts::ARCH,
     );
     log::info!(
-        "Rustudio {} ({}) on {}/{}",
+        "Rularped {} ({}) on {}/{}",
         env!("CARGO_PKG_VERSION"),
         option_env!("RUSTUDIO_GIT_SHA")
             .or(option_env!("RUSTUDIO_GIT"))

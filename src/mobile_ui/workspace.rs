@@ -93,6 +93,7 @@ impl Tool {
                 | Self::Browser
                 | Self::Vault
                 | Self::History
+                | Self::Rularped
         )
     }
 }

@@ -49,6 +49,7 @@ jobs:
         run: |
           cargo check --workspace --all-targets --locked
           cargo test -p rustudio-fonts --locked
+          cargo test -p rustudio --lib --locked -- vault:: history:: mcp::rularped:: mcp::native_relay::custom_relay_url performance::
       # Windows runs the full workspace test suite directly (avoids double metadata pass).
       # --tests is every library, program and integration test. It leaves out
       # the examples, checked on Linux, and doc tests, which the workspace has none of.

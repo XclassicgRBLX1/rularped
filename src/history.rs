@@ -615,6 +615,11 @@ impl Editor {
                 if ui.button("Open Root").clicked() {
                     let _ = crate::autosave::open_folder(&root);
                 }
+                #[cfg(target_os = "android")]
+                if ui.button("Docs").on_hover_text("Use /storage/emulated/0/Documents/Rularped/history").clicked() {
+                    self.history.root_override = Some(PathBuf::from("/storage/emulated/0/Documents/Rularped/history"));
+                    self.history.needs_refresh = true;
+                }
                 if ui.button("Refresh").clicked() {
                     self.history.refresh();
                 }

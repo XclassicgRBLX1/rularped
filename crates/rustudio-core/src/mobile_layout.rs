@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 pub const SHARE_PREFIX: &str = "RSTUI1:";
 
 /// Current schema version.
-pub const SCHEMA_VERSION: u32 = 13;
+pub const SCHEMA_VERSION: u32 = 14;
 
 /// Safety caps enforced during import & sanitization.
 pub const MAX_SHARE_INPUT_BYTES: usize = 64 * 1024;
@@ -115,6 +115,7 @@ pub enum MobileAction {
     DrawerController,
     DrawerVault,
     DrawerHistory,
+    DrawerRularped,
     // View / workflow / file
     AvatarSettings,
     DeviceSimulator,
@@ -183,6 +184,7 @@ impl MobileAction {
         Self::DrawerController,
         Self::DrawerVault,
         Self::DrawerHistory,
+        Self::DrawerRularped,
         Self::AvatarSettings,
         Self::DeviceSimulator,
         Self::ManagePlugins,
@@ -250,6 +252,7 @@ impl MobileAction {
             Self::DrawerController => "Controller Emulator",
             Self::DrawerVault => "Vault",
             Self::DrawerHistory => "History",
+            Self::DrawerRularped => "Rularped Hub",
             Self::AvatarSettings => "Avatar Settings",
             Self::DeviceSimulator => "Device Simulator",
             Self::ManagePlugins => "Manage Plugins",
@@ -299,6 +302,7 @@ impl MobileAction {
             Self::DrawerController => "Gamepad",
             Self::DrawerVault => "Vault",
             Self::DrawerHistory => "History",
+            Self::DrawerRularped => "Perf/Hub",
             Self::AvatarSettings => "Avatar",
             Self::DeviceSimulator => "Device",
             Self::ManagePlugins => "Manage",
@@ -367,6 +371,7 @@ impl MobileAction {
             Self::DrawerController => "rs-virtual-controller",
             Self::DrawerVault => "file-pencil",
             Self::DrawerHistory => "clock",
+            Self::DrawerRularped => "activity",
             Self::AvatarSettings => "user",
             Self::DeviceSimulator => "device-mobile",
             Self::ManagePlugins => "plug",
@@ -430,7 +435,8 @@ impl MobileAction {
             | Self::DrawerProfiler
             | Self::DrawerController
             | Self::DrawerVault
-            | Self::DrawerHistory => "Panels",
+            | Self::DrawerHistory
+            | Self::DrawerRularped => "Panels",
             Self::Focus | Self::ToggleFlyPad | Self::ToggleGrid => "Camera",
             Self::Menu
             | Self::Account
@@ -938,6 +944,7 @@ impl MobileLayoutConfig {
                             MenuItem::Action { action: MobileAction::DrawerProfiler },
                             MenuItem::Action { action: MobileAction::DrawerVault },
                             MenuItem::Action { action: MobileAction::DrawerHistory },
+                            MenuItem::Action { action: MobileAction::DrawerRularped },
                         ],
                     },
                     landscape: WidgetPlacement::new(AnchorH::Right, AnchorV::Top, 8.0, 48.0),
@@ -1077,6 +1084,7 @@ impl MobileLayoutConfig {
                             MobileAction::DrawerProfiler,
                             MobileAction::DrawerVault,
                             MobileAction::DrawerHistory,
+                            MobileAction::DrawerRularped,
                         ],
                     },
                     MenuItem::Action { action: MobileAction::Focus },
@@ -1729,6 +1737,30 @@ impl MobileLayoutConfig {
                 }
             }
         }
+        // v13 -> v14: add Rularped Hub (Performance & MCP Usage Dashboard).
+        if saved_version < 14 {
+            for widget in &mut self.widgets {
+                let WidgetKind::Bar { items, .. } = &mut widget.kind else { continue };
+                if widget.id == "drawers"
+                    && items.len() < MAX_ITEMS_PER_BAR
+                    && !items.iter().any(|it| matches!(it, MenuItem::Action { action: MobileAction::DrawerRularped }))
+                {
+                    items.push(MenuItem::Action { action: MobileAction::DrawerRularped });
+                    changed = true;
+                }
+                for item in items {
+                    if let MenuItem::Dropdown { id, items: ditems, .. } = item {
+                        if id == "dd_panels"
+                            && ditems.len() < MAX_ITEMS_PER_DROPDOWN
+                            && !ditems.contains(&MobileAction::DrawerRularped)
+                        {
+                            ditems.push(MobileAction::DrawerRularped);
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
         changed
     }
 
@@ -2084,7 +2116,7 @@ mod tests {
             .expect("plugins");
         assert_eq!(bee_i, scripts_i + 1);
         assert_eq!(plugins_i, bee_i + 1);
-        assert_eq!(items.len(), 15);
+        assert_eq!(items.len(), 16);
         assert!(items.windows(2).any(|pair| matches!(pair, [
             MenuItem::Action { action: MobileAction::DrawerAssistant },
             MenuItem::Action { action: MobileAction::DrawerBrowser },

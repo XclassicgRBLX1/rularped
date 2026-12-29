@@ -680,6 +680,7 @@ pub const WINDOW: &[M] = &[
     S,
     I("Vault", "", "panel_vault"),
     I("History", "", "panel_history"),
+    I("Rularped Hub", "", "panel_rularped"),
     S,
     I("Dock All Windows", "", "dock_all"),
     I("Reset Layout", "", "reset_layout"),

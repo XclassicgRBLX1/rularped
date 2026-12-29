@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=rustudio
-GenericName=Roblox Studio
-Comment=Edit and play Roblox places natively
+Name=Rularped
+GenericName=Rularped 3D Studio
+Comment=Edit and play 3D Roblox places natively with Rularped
 Exec=rustudio %f
 Icon=rustudio
 Terminal=false

@@ -262,6 +262,10 @@ impl Editor {
                     self.vault.root_override = None;
                     self.vault.needs_refresh = true;
                 }
+                #[cfg(target_os = "android")]
+                if ui.small_button("Docs").on_hover_text("Use /storage/emulated/0/Documents/Rularped/vault").clicked() {
+                    self.vault.set_root(PathBuf::from("/storage/emulated/0/Documents/Rularped/vault"));
+                }
             });
 
             // Merged MCP control bar: Read & Write / Read-Only + write approval + activity.
@@ -516,16 +520,29 @@ impl Editor {
                                 );
                             }
                             VaultViewMode::Split => {
-                                ui.columns(2, |cols| {
-                                    render_editor(&mut cols[0], &mut self.vault.editor_text, &mut self.vault.dirty);
+                                // On narrow portrait screens, stack editor above preview instead of squeezing columns.
+                                if main_w < 380.0 {
+                                    render_editor(ui, &mut self.vault.editor_text, &mut self.vault.dirty);
+                                    ui.separator();
                                     render_preview(
-                                        &mut cols[1],
+                                        ui,
                                         &self.vault.editor_text,
                                         &self.vault.backlinks,
                                         &mut open_target,
                                         &mut clicked_tag,
                                     );
-                                });
+                                } else {
+                                    ui.columns(2, |cols| {
+                                        render_editor(&mut cols[0], &mut self.vault.editor_text, &mut self.vault.dirty);
+                                        render_preview(
+                                            &mut cols[1],
+                                            &self.vault.editor_text,
+                                            &self.vault.backlinks,
+                                            &mut open_target,
+                                            &mut clicked_tag,
+                                        );
+                                    });
+                                }
                             }
                             VaultViewMode::Graph => {}
                         }
