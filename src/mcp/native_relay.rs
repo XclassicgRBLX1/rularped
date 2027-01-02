@@ -94,25 +94,37 @@ pub fn relay_ws_url() -> String {
 /// Normalizes a user-supplied relay URL or origin (`https://...`, `wss://...`,
 /// `http://...`, `ws://...`, or bare hostname) into an HTTP(S) origin with no
 /// trailing slash. Returns `None` for empty or malformed inputs.
+fn is_loopback_host(host: &str) -> bool {
+    let h = host.trim_matches(['[', ']']);
+    h.eq_ignore_ascii_case("localhost")
+        || h.parse::<std::net::IpAddr>().is_ok_and(|ip| ip.is_loopback())
+}
+
 pub fn normalize_relay_origin(raw: &str) -> Option<String> {
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.chars().any(char::is_whitespace) {
         return None;
     }
     let lower = trimmed.to_ascii_lowercase();
-    let (scheme, rest) = if lower.starts_with("https://") {
-        ("https", &trimmed[8..])
+    let (scheme, ws_scheme, rest) = if lower.starts_with("https://") {
+        ("https", "wss", &trimmed[8..])
     } else if lower.starts_with("wss://") {
-        ("https", &trimmed[6..])
+        ("https", "wss", &trimmed[6..])
     } else if lower.starts_with("http://") {
-        ("http", &trimmed[7..])
+        ("http", "ws", &trimmed[7..])
     } else if lower.starts_with("ws://") {
-        ("http", &trimmed[5..])
+        ("http", "ws", &trimmed[5..])
+    } else if trimmed.contains("://") {
+        return None;
     } else {
-        ("https", trimmed)
+        ("https", "wss", trimmed)
     };
     let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
     if authority.is_empty() || authority.contains('@') {
+        return None;
+    }
+    let (host, _) = parse_ws_host_port(&format!("{ws_scheme}://{authority}")).ok()?;
+    if host.is_empty() || (scheme == "http" && !is_loopback_host(&host)) {
         return None;
     }
     Some(format!("{scheme}://{authority}"))
@@ -134,6 +146,8 @@ pub fn derive_relay_ws_url(raw: &str) -> String {
         ("ws", &trimmed[5..])
     } else if lower.starts_with("http://") {
         ("ws", &trimmed[7..])
+    } else if trimmed.contains("://") {
+        return relay_ws_url();
     } else {
         ("wss", trimmed)
     };
@@ -143,6 +157,12 @@ pub fn derive_relay_ws_url(raw: &str) -> String {
         None => (no_query, ""),
     };
     if authority.is_empty() || authority.contains('@') || authority.chars().any(char::is_whitespace) {
+        return relay_ws_url();
+    }
+    let Ok((host, _)) = parse_ws_host_port(&format!("{ws_scheme}://{authority}")) else {
+        return relay_ws_url();
+    };
+    if host.is_empty() || (ws_scheme == "ws" && !is_loopback_host(&host)) {
         return relay_ws_url();
     }
     let ws_path = if path.is_empty() || path.starts_with("/__mcp/") || path == "/__mcp" {
@@ -1412,6 +1432,11 @@ mod tests {
         );
         assert_eq!(normalize_relay_origin("   "), None);
         assert_eq!(normalize_relay_origin("https://bad host/"), None);
+        assert_eq!(normalize_relay_origin("ftp://evil.com"), None);
+        assert_eq!(normalize_relay_origin(":8090"), None);
+        assert_eq!(normalize_relay_origin("https://[bad"), None);
+        assert_eq!(normalize_relay_origin("https://host:99999"), None);
+        assert_eq!(normalize_relay_origin("http://public-relay.example.com"), None);
 
         assert_eq!(
             derive_relay_ws_url("https://my-relay.onrender.com"),
